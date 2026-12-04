@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نظام إدارة الصندوق</title>
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="نظام إدارة الصندوق" />
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f4c5c'/%3E%3Cpath d='M148 392V148a20 20 0 0120-20h176a20 20 0 0120 20v244' fill='none' stroke='%23ffffff' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M108 392h296' stroke='%2334d399' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='194' y='176' width='42' height='42' rx='8' fill='%2334d399'/%3E%3Crect x='276' y='176' width='42' height='42' rx='8' fill='%2334d399'/%3E%3Crect x='194' y='246' width='42' height='42' rx='8' fill='%23ffffff'/%3E%3Crect x='276' y='246' width='42' height='42' rx='8' fill='%23ffffff'/%3E%3Cpath d='M226 392v-72a12 12 0 0112-12h36a12 12 0 0112 12v72' fill='%2334d399'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-dark: #0a3642;
+      --primary-soft: #e6f1f4;
+      --paid: #15803d;
+      --paid-dark: #166534;
+      --paid-soft: #dcfce7;
+      --owed: #b91c1c;
+      --owed-dark: #991b1b;
+      --owed-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --font: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: var(--font);
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .app-header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 22px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .btn-undo {
+      background: #fbbf24;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 0 14px;
+      min-height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Month Switcher */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 54, 66, 0.85);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      padding: 6px;
+      gap: 8px;
+    }
+
+    .month-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .month-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .month-num {
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .month-name {
+      font-size: 13px;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 66px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .kpi-edit-tag {
+      font-size: 10.5px;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .c-primary { color: var(--primary); }
+    .c-paid { color: var(--paid); }
+    .c-owed { color: var(--owed); }
+
+    /* Main Content */
+    .main-container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #dbe3ec;
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+
+    /* Inputs */
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 700;
+      outline: none;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .textarea-field {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* Filter Pills */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .filter-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Resident Card */
+    .res-card {
+      background: #fff;
+      border: 1px solid #dbe3ec;
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+
+    .res-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .res-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .res-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .res-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .badge {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 15px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-owed { background: var(--owed-soft); color: var(--owed); }
+    .badge-paid { background: var(--paid-soft); color: var(--paid); }
+    .badge-credit { background: var(--primary-soft); color: var(--primary); }
+
+    .res-meta {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+    }
+
+    .pill {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .pill-green { background: var(--paid-soft); color: var(--paid); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-slate { background: #e2e8f0; color: #334155; }
+
+    .res-actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 50px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15.5px;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-paid { background: var(--paid); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-owed { background: var(--owed); color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-soft { background: #f1f5f9; color: var(--primary); border: 1.5px solid #cbd5e1; }
+    .btn-cancel { background: #e2e8f0; color: #1e293b; }
+    .btn-danger-soft { background: var(--owed-soft); color: var(--owed); }
+    .btn-amber { background: #fef3c7; color: #92400e; }
+    .btn-full { width: 100%; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #fff;
+      border-top: 2px solid #dbe3ec;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 70px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13.5px;
+      font-weight: 800;
+      border-top: 4px solid transparent;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-top-color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* Segmented Controls (Reports) */
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .seg-btn {
+      min-height: 48px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      background: transparent;
+      color: #334155;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 76, 92, 0.25);
+    }
+
+    /* Tables */
+    .report-card {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .report-banner {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 14px;
+      text-align: center;
+    }
+
+    .report-banner h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .report-banner p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .report-body {
+      padding: 12px;
+    }
+
+    table.rpt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+
+    table.rpt-table th, table.rpt-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 7px;
+      text-align: right;
+    }
+
+    table.rpt-table th {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    table.rpt-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .t-center { text-align: center !important; }
+    .t-bold { font-weight: 800; }
+
+    /* Chips */
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 11px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 18px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .modal-close-x {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .modal-footer-btns {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast-root {
+      position: fixed;
+      bottom: 84px;
+      left: 16px;
+      right: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      max-width: 460px;
+      width: 100%;
+    }
+
+    .toast-success { background: var(--paid); }
+    .toast-error { background: var(--owed); }
+    .toast-info { background: var(--primary); }
+
+    /* Collapsible details */
+    details.adv-box {
+      background: #fff;
+      border: 1px solid #dbe3ec;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    details.adv-box summary {
+      padding: 16px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      background: #f8fafc;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.adv-box .adv-content {
+      padding: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Print */
+    #print-only-root { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body > *:not(#print-only-root) { display: none !important; }
+      #print-only-root { display: block !important; width: 100% !important; }
+      body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🏢</div>
+          <div>
+            <h1>نظام إدارة الصندوق</h1>
+            <div id="hdr-rate-info" class="brand-sub">اشتراك هذا الشهر: 4 د.أ</div>
+          </div>
+        </div>
+        <button id="btn-undo" class="btn-undo hidden" onclick="undoLastAction()">↩ تراجع</button>
+      </div>
+
+      <!-- Month Switcher -->
+      <div class="month-bar">
+        <button class="month-btn" onclick="stepMonth(-1)">▶ السابق</button>
+        <div class="month-center">
+          <div id="hdr-month-num" class="month-num">11 / 2026</div>
+          <div id="hdr-month-name" class="month-name">تشرين الثاني 2026</div>
+        </div>
+        <button class="month-btn" onclick="stepMonth(1)">التالي ◀</button>
+      </div>
+
+      <!-- 3 KPI Cards -->
+      <div class="kpi-grid">
+        <button class="kpi-card" onclick="openModal('balance-modal')">
+          <span class="kpi-label">الرصيد النقدي الحالي</span>
+          <span id="kpi-cash" class="kpi-val c-primary">7.50 د.أ</span>
+          <span class="kpi-edit-tag">تعديل</span>
+        </button>
+        <div class="kpi-card">
+          <span class="kpi-label">تحصيل هذا الشهر</span>
+          <span id="kpi-collected" class="kpi-val c-paid">0 د.أ</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">إجمالي الذمم</span>
+          <span id="kpi-owed" class="kpi-val c-owed">473 د.أ</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: السكان ==================== -->
+    <section id="tab-residents">
+      <div class="card">
+        <input
+          id="resident-search"
+          type="text"
+          class="input-field"
+          placeholder="🔍 ابحث باسم الساكن..."
+          oninput="renderResidentsTab()"
+        />
+        <div class="filter-grid">
+          <button class="filter-btn active" data-filter="all" onclick="setResidentFilter('all')">الكل (<span id="cnt-all">16</span>)</button>
+          <button class="filter-btn" data-filter="owed" onclick="setResidentFilter('owed')">عليه ذمم (<span id="cnt-owed">14</span>)</button>
+          <button class="filter-btn" data-filter="paidMonth" onclick="setResidentFilter('paidMonth')">دفع هذا الشهر (<span id="cnt-paid-month">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="residents-list" style="display:flex;flex-direction:column;gap:12px;margin-top:12px;"></div>
+      <div id="residents-empty" class="card hidden" style="text-align:center;padding:28px;">
+        <p style="font-weight:800;color:var(--muted);margin:0 0 12px;">لا توجد نتائج مطابقة للبحث</p>
+        <button class="btn btn-primary" onclick="resetSearchAndFilter()">عرض جميع السكان</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: المصروفات ==================== -->
+    <section id="tab-expenses" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <button class="btn btn-owed btn-full" style="min-height:56px;font-size:18px;" onclick="openAddExpenseModal()">
+        + إضافة مصروف جديد
+      </button>
+
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-weight:800;color:var(--muted);font-size:14.5px;">إجمالي مصروفات شهر <span id="exp-month-lbl">11 / 2026</span></div>
+          <div style="font-size:12.5px;color:#64748b;font-weight:700;">يُخصم تلقائياً من الرصيد النقدي</div>
+        </div>
+        <div id="exp-month-total" class="c-owed" style="font-size:22px;font-weight:900;">0 د.أ</div>
+      </div>
+
+      <!-- Monthly Expenses Notes (Synced directly with Expenses Report) -->
+      <div class="card form-group">
+        <label for="exp-tab-notes" class="form-label">ملاحظات مصروفات شهر <span id="exp-notes-month-lbl">11 / 2026</span> (تظهر في تقرير المصروفات):</label>
+        <textarea
+          id="exp-tab-notes"
+          class="textarea-field"
+          placeholder="اكتب أي ملاحظات عن مصروفات أو صيانة هذا الشهر..."
+          oninput="saveMonthlyExpenseNote(this.value)"
+        ></textarea>
+      </div>
+
+      <div id="expenses-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div id="expenses-empty" class="card hidden" style="text-align:center;color:var(--muted);font-weight:700;padding:26px;">
+        لا توجد مصروفات مسجلة في هذا الشهر
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: التقرير ==================== -->
+    <section id="tab-report" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Sub-tabs Toggle: 1) تقرير دفعات السكان  2) تقرير المصروفات -->
+      <div class="seg-control">
+        <button id="subtab-btn-residents" class="seg-btn active" onclick="setReportSubTab('residents')">1) تقرير دفعات السكان</button>
+        <button id="subtab-btn-expenses" class="seg-btn" onclick="setReportSubTab('expenses')">2) تقرير المصروفات</button>
+      </div>
+
+      <!-- ===== SUB-TAB 1: تقرير دفعات السكان ===== -->
+      <div id="report-sub-residents" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Mode Toggle: Default = المدفوع هذا الشهر -->
+          <div class="seg-control">
+            <button id="rpt-mode-paid" class="seg-btn active" onclick="setReportMode('paid')">المدفوع هذا الشهر</button>
+            <button id="rpt-mode-owed" class="seg-btn" onclick="setReportMode('owed')">المطلوب (الذمم)</button>
+          </div>
+
+          <!-- Checkbox UNCHECKED BY DEFAULT -->
+          <label class="checkbox-row">
+            <input id="rpt-include-summary" type="checkbox" onchange="renderResidentsReport()" />
+            <span>إضافة ملخص الرصيد والمصروفات أسفل التقرير</span>
+          </label>
+
+          <!-- 3 Export Buttons -->
+          <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+            <button id="btn-res-png" class="btn btn-paid btn-full" onclick="exportResidentsReportPNG()">🖼️ حفظ صورة للواتساب (PNG)</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-wa" onclick="shareResidentsReportWhatsApp()">💬 إرسال / نسخ للواتساب</button>
+              <button class="btn btn-primary" onclick="printSection('res-report-printable')">🖨️ طباعة / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Printable Residents Report Card -->
+        <div id="res-report-printable" class="report-card">
+          <div class="report-banner">
+            <h2 id="res-rpt-title">تقرير دفعات صندوق العمارة — شهر 11 / 2026</h2>
+            <p id="res-rpt-sub">تشرين الثاني 2026 — المدفوع هذا الشهر</p>
+          </div>
+          <div class="report-body">
+            <table class="rpt-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;">#</th>
+                  <th>الاسم</th>
+                  <th style="width:112px;">واصل إلى تاريخ</th>
+                  <th style="width:38%;">ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="res-rpt-tbody"></tbody>
+              <tfoot>
+                <tr style="background:var(--primary);color:#fff;font-weight:900;">
+                  <td id="res-rpt-total-lbl" colspan="3" style="border-color:var(--primary-dark);padding:10px;">إجمالي المدفوع هذا الشهر</td>
+                  <td id="res-rpt-total-val" class="t-center" style="border-color:var(--primary-dark);color:#6ee7b7;font-size:16px;">0 د.أ</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Optional Summary Box (Hidden by default unless checkbox is checked) -->
+            <div id="res-rpt-summary" class="hidden" style="margin-top:12px;border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;">
+              <div style="background:#f1f5f9;padding:8px 12px;font-weight:900;color:var(--primary);font-size:14px;">ملخص الصندوق والمصروفات</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#fff;">
+                <div style="padding:10px 6px;border-left:1px solid #e2e8f0;">
+                  <div style="font-size:12px;color:var(--muted);font-weight:700;">الرصيد الحالي</div>
+                  <div id="res-rpt-sum-cash" class="c-primary" style="font-size:16px;font-weight:900;">7.50 د.أ</div>
+                </div>
+                <div style="padding:10px 6px;border-left:1px solid #e2e8f0;">
+                  <div style="font-size:12px;color:var(--muted);font-weight:700;">تحصيل الشهر</div>
+                  <div id="res-rpt-sum-in" class="c-paid" style="font-size:16px;font-weight:900;">0 د.أ</div>
+                </div>
+                <div style="padding:10px 6px;">
+                  <div style="font-size:12px;color:var(--muted);font-weight:700;">مصروفات الشهر</div>
+                  <div id="res-rpt-sum-out" class="c-owed" style="font-size:16px;font-weight:900;">0 د.أ</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700;margin-top:10px;">
+              <span id="res-rpt-date">تاريخ الإصدار: —</span>
+              <span>نظام إدارة الصندوق</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SUB-TAB 2: تقرير المصروفات (مستقل بدون إظهار الرصيد الحالي) ===== -->
+      <div id="report-sub-expenses" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="form-group">
+            <label for="rpt-exp-notes-input" class="form-label">ملاحظات مصروفات شهر <span id="rpt-exp-notes-month">11 / 2026</span>:</label>
+            <textarea
+              id="rpt-exp-notes-input"
+              class="textarea-field"
+              placeholder="اكتب ملاحظات مصروفات هذا الشهر لتظهر في التقرير..."
+              oninput="saveMonthlyExpenseNote(this.value)"
+            ></textarea>
+          </div>
+
+          <!-- 3 Export Buttons for Expenses Report (NO CASH BALANCE) -->
+          <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+            <button id="btn-exp-png" class="btn btn-paid btn-full" onclick="exportExpensesReportPNG()">🖼️ حفظ صورة المصروفات للواتساب (PNG)</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-wa" onclick="shareExpensesReportWhatsApp()">💬 إرسال / نسخ للواتساب</button>
+              <button class="btn btn-primary" onclick="printSection('exp-report-printable')">🖨️ طباعة / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Printable Expenses Report Card (STRICTLY NO CASH BALANCE!) -->
+        <div id="exp-report-printable" class="report-card">
+          <div class="report-banner" style="background:#0f4c5c;">
+            <h2 id="exp-rpt-title">تقرير مصروفات العمارة — شهر 11 / 2026</h2>
+            <p id="exp-rpt-sub">تشرين الثاني 2026</p>
+          </div>
+          <div class="report-body">
+            <table class="rpt-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;">م</th>
+                  <th style="width:120px;">التصنيف</th>
+                  <th>التفاصيل</th>
+                  <th style="width:92px;">المبلغ</th>
+                </tr>
+              </thead>
+              <tbody id="exp-rpt-tbody"></tbody>
+              <tfoot>
+                <tr style="background:var(--primary);color:#fff;font-weight:900;">
+                  <td colspan="3" style="border-color:var(--primary-dark);padding:10px;">إجمالي مصروفات الشهر</td>
+                  <td id="exp-rpt-total" class="t-center" style="border-color:var(--primary-dark);color:#fca5a5;font-size:16px;">0 د.أ</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Monthly Notes Display -->
+            <div id="exp-rpt-notes-box" class="hidden" style="margin-top:12px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;">
+              <div style="font-weight:900;color:var(--primary);font-size:14px;margin-bottom:4px;">ملاحظات الشهر:</div>
+              <div id="exp-rpt-notes-text" style="font-weight:700;color:#1e293b;white-space:pre-wrap;font-size:14.5px;"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700;margin-top:10px;">
+              <span id="exp-rpt-date">تاريخ الإصدار: —</span>
+              <span>نظام إدارة الصندوق</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: الحفظ ==================== -->
+    <section id="tab-backup" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--primary-soft);border:1px solid #bae6fd;border-radius:12px;padding:12px;">
+          <div style="font-size:13.5px;font-weight:800;color:var(--primary);">آخر نسخة احتياطية محفوظة:</div>
+          <div id="last-backup-lbl" style="font-size:16px;font-weight:900;margin-top:2px;">لم يتم حفظ نسخة بعد</div>
+        </div>
+
+        <button class="btn btn-paid btn-full" style="min-height:56px;font-size:17px;" onclick="downloadBackupJSON()">
+          💾 حفظ نسخة احتياطية على الهاتف (JSON)
+        </button>
+
+        <button class="btn btn-primary btn-full" style="min-height:56px;font-size:17px;" onclick="document.getElementById('restore-input').click()">
+          📂 استرجاع نسخة احتياطية (JSON)
+        </button>
+        <input id="restore-input" type="file" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(event)" />
+
+        <button class="btn btn-soft btn-full" onclick="exportExcelCSV()">
+          📊 تصدير جدول Excel (CSV)
+        </button>
+      </div>
+
+      <!-- Collapsible Advanced Settings -->
+      <details class="adv-box">
+        <summary>
+          <span>⚙️ إعدادات متقدمة (الأسعار والرصيد وإضافة ساكن)</span>
+          <span>▼</span>
+        </summary>
+        <div class="adv-content">
+          <div class="form-group">
+            <label for="adv-cash" class="form-label">الرصيد النقدي الحالي بالصندوق (د.أ)</label>
+            <input id="adv-cash" type="number" step="0.05" class="input-field" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label for="adv-r2025" class="form-label">اشتراك حتى 2025 (د.أ)</label>
+              <input id="adv-r2025" type="number" step="0.5" min="0" class="input-field" />
+            </div>
+            <div class="form-group">
+              <label for="adv-r2026" class="form-label">اشتراك 2026 (د.أ)</label>
+              <input id="adv-r2026" type="number" step="0.5" min="0" class="input-field" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adv-r2027" class="form-label">اشتراك من 1/2027 فما بعد (د.أ)</label>
+            <input id="adv-r2027" type="number" step="0.5" min="0" class="input-field" />
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="saveAdvancedSettings()">حفظ الإعدادات</button>
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:4px 0;" />
+          <button class="btn btn-soft btn-full" onclick="openModal('add-resident-modal')">+ إضافة ساكن جديد</button>
+          <button class="btn btn-danger-soft btn-full" onclick="promptResetDefaults()">إعادة ضبط لبيانات 11/2026 الأصلية</button>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM 4-TAB NAVIGATION ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-tab active" data-tab="residents" onclick="switchTab('residents')">
+        <span class="nav-icon">👥</span>
+        <span>السكان</span>
+      </button>
+      <button class="nav-tab" data-tab="expenses" onclick="switchTab('expenses')">
+        <span class="nav-icon">🧾</span>
+        <span>المصروفات</span>
+      </button>
+      <button class="nav-tab" data-tab="report" onclick="switchTab('report')">
+        <span class="nav-icon">📄</span>
+        <span>التقرير</span>
+      </button>
+      <button class="nav-tab" data-tab="backup" onclick="switchTab('backup')">
+        <span class="nav-icon">💾</span>
+        <span>الحفظ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: تسجيل دفعة ==================== -->
+  <div id="payment-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:12px;color:#a7f3d0;font-weight:700;">تسجيل دفعة جديدة</div>
+          <h3 id="pm-name">اسم الساكن</h3>
+        </div>
+        <button class="modal-close-x" onclick="closeModal('payment-modal')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="submitPayment(event)">
+        <input type="hidden" id="pm-res-id" />
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;">واصل لشهر</div>
+            <strong id="pm-cur-date" class="c-primary" style="font-size:17px;" dir="ltr">2026/11/1</strong>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-size:12px;color:var(--muted);font-weight:700;">الوضع الحالي</div>
+            <strong id="pm-cur-owed" class="c-owed" style="font-size:17px;">عليه 4 د.أ</strong>
+          </div>
+        </div>
+
+        <!-- Input 1: Regular Subscription Payment -->
+        <div class="form-group">
+          <label for="pm-amount" class="form-label">1) دفعة الاشتراك الشهري (د.أ):</label>
+          <div class="chips-grid" id="pm-reg-chips">
+            <button type="button" class="chip-btn" onclick="setRegAmount(4)">4 د</button>
+            <button type="button" class="chip-btn" onclick="setRegAmount(5)">5 د</button>
+            <button type="button" class="chip-btn" onclick="setRegAmount(8)">8 د</button>
+            <button type="button" class="chip-btn" onclick="setRegAmount(10)">10 د</button>
+            <button type="button" id="pm-full-chip" class="chip-btn hidden" style="background:var(--paid-soft);color:var(--paid);border-color:var(--paid);" onclick="setFullOwedAmount()">كامل الذمة</button>
+          </div>
+          <input id="pm-amount" type="number" inputmode="decimal" min="0" step="0.5" class="input-field" style="text-align:center;font-size:22px;color:var(--paid);" value="0" />
+        </div>
+
+        <!-- Input 2: Elevator Maintenance Payment -->
+        <div class="form-group">
+          <label for="pm-elev-amount" class="form-label">2) دفعة صيانة المصعد (د.أ - اختياري):</label>
+          <div class="chips-grid">
+            <button type="button" class="chip-btn" onclick="setElevAmount(0)">0</button>
+            <button type="button" class="chip-btn" onclick="setElevAmount(5)">5 د</button>
+            <button type="button" class="chip-btn" onclick="setElevAmount(10)">10 د</button>
+          </div>
+          <input id="pm-elev-amount" type="number" inputmode="decimal" min="0" step="0.5" class="input-field" style="text-align:center;font-size:20px;color:var(--primary);" value="0" />
+        </div>
+
+        <label class="checkbox-row">
+          <input id="pm-add-elev-cash" type="checkbox" checked />
+          <span>إضافة مبلغ صيانة المصعد للرصيد النقدي</span>
+        </label>
+
+        <!-- Input 3: Optional Note & Date -->
+        <div class="form-group">
+          <label for="pm-note" class="form-label">ملاحظة إضافية (اختياري):</label>
+          <input id="pm-note" type="text" class="input-field" placeholder="مثال: نقداً / دفعة من الذمم..." />
+        </div>
+
+        <div class="form-group">
+          <label for="pm-date" class="form-label">التاريخ:</label>
+          <input id="pm-date" type="date" class="input-field" required />
+        </div>
+
+        <div class="modal-footer-btns">
+          <button type="submit" class="btn btn-paid">حفظ الدفعة</button>
+          <button type="button" class="btn btn-cancel" onclick="closeModal('payment-modal')">إلغاء / رجوع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: وصل واتساب بعد الحفظ ==================== -->
+  <div id="receipt-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header" style="background:var(--paid);">
+        <h3>✓ تم حفظ الدفعة بنجاح</h3>
+        <button class="modal-close-x" onclick="closeModal('receipt-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="rc-box" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-weight:700;"></div>
+        <button class="btn btn-wa btn-full" onclick="sendLastReceiptWhatsApp()">💬 نسخ / إرسال وصل للواتساب</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn btn-amber" onclick="undoFromReceipt()">↩ تراجع</button>
+          <button class="btn btn-cancel" onclick="closeModal('receipt-modal')">إغلاق / رجوع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: سجل الساكن ==================== -->
+  <div id="statement-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:12px;color:#a7f3d0;font-weight:700;">كشف حساب الساكن</div>
+          <h3 id="st-name">اسم الساكن</h3>
+        </div>
+        <button class="modal-close-x" onclick="closeModal('statement-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="st-res-id" />
+        <button class="btn btn-wa btn-full" onclick="sendReminderWhatsApp()">💬 تذكير لطيف عبر واتساب</button>
+        <div id="st-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <button class="btn btn-cancel btn-full" onclick="closeModal('statement-modal')">إلغاء / رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: تعديل بيانات الساكن ==================== -->
+  <div id="edit-resident-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>تعديل بيانات الساكن</h3>
+        <button class="modal-close-x" onclick="closeModal('edit-resident-modal')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="submitEditResident(event)">
+        <input type="hidden" id="er-id" />
+        <div class="form-group">
+          <label for="er-name" class="form-label">الاسم:</label>
+          <input id="er-name" type="text" class="input-field" required />
+        </div>
+        <div class="form-group">
+          <label for="er-phone" class="form-label">رقم الهاتف (اختياري للواتساب):</label>
+          <input id="er-phone" type="tel" dir="ltr" class="input-field" style="text-align:right;" placeholder="07XXXXXXXX" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label for="er-month" class="form-label">واصل لشهر:</label>
+            <select id="er-month" class="select-field"></select>
+          </div>
+          <div class="form-group">
+            <label for="er-year" class="form-label">السنة:</label>
+            <select id="er-year" class="select-field"></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label for="er-carry" class="form-label">متبقي سابق / تسوية (د.أ):</label>
+            <input id="er-carry" type="number" step="0.5" class="input-field" />
+          </div>
+          <div class="form-group">
+            <label for="er-partial" class="form-label">مدفوع جزئي (د.أ):</label>
+            <input id="er-partial" type="number" min="0" step="0.5" class="input-field" />
+          </div>
+        </div>
+        <div class="modal-footer-btns">
+          <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+          <button type="button" class="btn btn-cancel" onclick="closeModal('edit-resident-modal')">إلغاء / رجوع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: إضافة مصروف ==================== -->
+  <div id="expense-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header" style="background:var(--owed);">
+        <h3>إضافة مصروف جديد</h3>
+        <button class="modal-close-x" onclick="closeModal('expense-modal')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="submitExpense(event)">
+        <div class="form-group">
+          <span class="form-label">التصنيف:</span>
+          <div id="exp-cat-chips" class="chips-grid"></div>
+          <input type="hidden" id="exp-cat" value="كهرباء" />
+        </div>
+        <div class="form-group">
+          <label for="exp-amount" class="form-label">المبلغ (د.أ):</label>
+          <input id="exp-amount" type="number" inputmode="decimal" min="0.05" step="0.05" required class="input-field" style="text-align:center;font-size:22px;color:var(--owed);" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label for="exp-desc" class="form-label">التفاصيل / الوصف:</label>
+          <input id="exp-desc" type="text" class="input-field" placeholder="مثال: فاتورة كهرباء الدرج..." />
+        </div>
+        <div class="form-group">
+          <label for="exp-date" class="form-label">التاريخ:</label>
+          <input id="exp-date" type="date" class="input-field" required />
+        </div>
+        <div class="modal-footer-btns">
+          <button type="submit" class="btn btn-owed">حفظ وخصم</button>
+          <button type="button" class="btn btn-cancel" onclick="closeModal('expense-modal')">إلغاء / رجوع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: تعديل الرصيد ==================== -->
+  <div id="balance-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>تعديل الرصيد النقدي الحالي</h3>
+        <button class="modal-close-x" onclick="closeModal('balance-modal')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="submitBalanceEdit(event)">
+        <div class="form-group">
+          <label for="bal-input" class="form-label">المبلغ الموجود نقداً بالصندوق الآن (د.أ):</label>
+          <input id="bal-input" type="number" inputmode="decimal" step="0.05" required class="input-field" style="text-align:center;font-size:24px;color:var(--primary);" />
+        </div>
+        <div class="modal-footer-btns">
+          <button type="submit" class="btn btn-paid">حفظ الرصيد</button>
+          <button type="button" class="btn btn-cancel" onclick="closeModal('balance-modal')">إلغاء / رجوع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: إضافة ساكن جديد ==================== -->
+  <div id="add-resident-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>إضافة ساكن جديد</h3>
+        <button class="modal-close-x" onclick="closeModal('add-resident-modal')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="submitAddResident(event)">
+        <div class="form-group">
+          <label for="ar-name" class="form-label">اسم الساكن:</label>
+          <input id="ar-name" type="text" required class="input-field" placeholder="أدخل الاسم..." />
+        </div>
+        <div class="form-group">
+          <label for="ar-phone" class="form-label">رقم الهاتف (اختياري):</label>
+          <input id="ar-phone" type="tel" dir="ltr" class="input-field" style="text-align:right;" placeholder="07XXXXXXXX" />
+        </div>
+        <div class="modal-footer-btns">
+          <button type="submit" class="btn btn-paid">إضافة</button>
+          <button type="button" class="btn btn-cancel" onclick="closeModal('add-resident-modal')">إلغاء / رجوع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: نافذة التأكيد ==================== -->
+  <div id="confirm-modal" class="modal-backdrop" style="z-index:70;">
+    <div class="modal-sheet" style="max-width:420px;">
+      <div class="modal-header" style="background:#1e293b;">
+        <h3 id="cm-title">تأكيد</h3>
+        <button class="modal-close-x" onclick="closeModal('confirm-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="cm-msg" style="margin:0;font-weight:700;color:#334155;font-size:15.5px;"></p>
+        <div class="modal-footer-btns">
+          <button id="cm-ok" class="btn btn-owed">تأكيد</button>
+          <button class="btn btn-cancel" onclick="closeModal('confirm-modal')">إلغاء / رجوع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-only-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & EXACT INITIAL STATE (sandooq_amara_v6)
+    // =========================================================================
+    const STORAGE_KEY = 'sandooq_amara_v6';
+    const APP_TITLE = 'نظام إدارة الصندوق';
+    const ARABIC_MONTHS = [
+      'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+      'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'
+    ];
+    const EXPENSE_CATEGORIES = [
+      'كهرباء',
+      'نظافة / شطف درج',
+      'صيانة عامة',
+      'صيانة مصعد',
+      'أخرى'
+    ];
+
+    let state = null;
+    let activeTab = 'residents';
+    let residentFilter = 'all';
+    let reportSubTab = 'residents'; // 'residents' | 'expenses'
+    let reportMode = 'paid';        // DEFAULT: 'paid' (المدفوع هذا الشهر)
+    let confirmAction = null;
+    let lastReceiptPaymentId = null;
+    const undoStack = [];
+
+    // Android Back Button & History API Navigation State
+    const openModalStack = [];
+    let ignoreNextPopstate = false;
+    let lastBackPressTime = 0;
+
+    function createInitialState() {
+      return {
+        version: 6,
+        targetYear: 2026,
+        targetMonth: 11,
+        cashBalance: 7.50,
+        rate2025: 5,
+        rate2026: 4,
+        rate2027: 5,
+        lastBackupDate: null,
+        expenseNotes: {}, // keyed by "YYYY-MM"
+        residents: [
+          { id: 1,  name: 'حمزة (أبو فارس النعيمي)', phone: '', paidYear: 2026, paidMonth: 3,  carryOwed: 3,  partialPaid: 0 },
+          { id: 2,  name: 'أم يزيد',                 phone: '', paidYear: 2026, paidMonth: 11, carryOwed: 0,  partialPaid: 0 },
+          { id: 3,  name: 'أبو العبد الخشان',        phone: '', paidYear: 2026, paidMonth: 6,  carryOwed: 0,  partialPaid: 0 },
+          { id: 4,  name: 'أبو نضال',                phone: '', paidYear: 2025, paidMonth: 3,  carryOwed: 0,  partialPaid: 0 },
+          { id: 5,  name: 'أبو معتز الزنغري',        phone: '', paidYear: 2026, paidMonth: 8,  carryOwed: 0,  partialPaid: 0 },
+          { id: 6,  name: 'أبو صهيب (محمد الشناق)',  phone: '', paidYear: 2026, paidMonth: 11, carryOwed: 0,  partialPaid: 0 },
+          { id: 7,  name: 'أبو حسام الدلكي',         phone: '', paidYear: 2027, paidMonth: 1,  carryOwed: 0,  partialPaid: 0 },
+          { id: 8,  name: 'أبو إسلام الشطي',         phone: '', paidYear: 2026, paidMonth: 1,  carryOwed: 0,  partialPaid: 0 },
+          { id: 9,  name: 'أبو أدهم العرود',         phone: '', paidYear: 2023, paidMonth: 8,  carryOwed: -5, partialPaid: 0 },
+          { id: 10, name: 'أبو ميلاد الصباحين',      phone: '', paidYear: 2026, paidMonth: 2,  carryOwed: 0,  partialPaid: 0 },
+          { id: 11, name: 'رائد البطاينة',           phone: '', paidYear: 2027, paidMonth: 1,  carryOwed: 0,  partialPaid: 0 },
+          { id: 12, name: 'أبو يامن أبو الهيجاء',    phone: '', paidYear: 2026, paidMonth: 10, carryOwed: 0,  partialPaid: 0 },
+          { id: 13, name: 'حمودة السمري',            phone: '', paidYear: 2026, paidMonth: 11, carryOwed: 0,  partialPaid: 1 },
+          { id: 14, name: 'أم عبدالله',              phone: '', paidYear: 2026, paidMonth: 11, carryOwed: 0,  partialPaid: 0 },
+          { id: 15, name: 'أم خالد',                 phone: '', paidYear: 2026, paidMonth: 11, carryOwed: 1,  partialPaid: 0 },
+          { id: 16, name: 'أبو يامن شريدة',          phone: '', paidYear: 2026, paidMonth: 11, carryOwed: 0,  partialPaid: 0 }
+        ],
+        payments: [],
+        expenses: []
+      };
+    }
+
+    // =========================================================================
+    // 2. ANDROID BACK BUTTON & HISTORY API CONTROLLER
+    // =========================================================================
+    function initHistoryNavigation() {
+      try {
+        window.history.replaceState({ level: 'home' }, '');
+        // Push an extra guard state so first back press on home is intercepted safely
+        window.history.pushState({ level: 'guard' }, '');
+      } catch (e) {}
+
+      window.addEventListener('popstate', () => {
+        if (ignoreNextPopstate) {
+          ignoreNextPopstate = false;
+          return;
+        }
+
+        // 1) If any modal is open, close the topmost modal without exiting
+        if (openModalStack.length > 0) {
+          const topId = openModalStack.pop();
+          hideModalDOM(topId);
+          return;
+        }
+
+        // 2) If on a tab other than 'residents', return to 'residents' tab
+        if (activeTab !== 'residents') {
+          activateTabDOM('residents');
+          return;
+        }
+
+        // 3) Already on Home ('residents') with no modal open -> double-back guard
+        const now = Date.now();
+        if (now - lastBackPressTime < 2500) {
+          // Allow exiting on second press within 2.5 seconds
+          return;
+        }
+        lastBackPressTime = now;
+        try {
+          window.history.pushState({ level: 'guard' }, '');
+        } catch (e) {}
+        showToast('اضغط مرة أخرى للخروج من التطبيق', 'info', 2400);
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'balance-modal') {
+        document.getElementById('bal-input').value = fmtMoney(state.cashBalance, true);
+      } else if (id === 'add-resident-modal') {
+        document.getElementById('ar-name').value = '';
+        document.getElementById('ar-phone').value = '';
+      }
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      openModalStack.push(id);
+      try {
+        window.history.pushState({ level: 'modal', id }, '');
+      } catch (e) {}
+    }
+
+    function hideModalDOM(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+      if (openModalStack.length === 0) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function closeModal(id) {
+      const idx = openModalStack.lastIndexOf(id);
+      if (idx !== -1) {
+        openModalStack.splice(idx, 1);
+        hideModalDOM(id);
+        try {
+          ignoreNextPopstate = true;
+          window.history.back();
+          setTimeout(() => { ignoreNextPopstate = false; }, 120);
+        } catch (e) {
+          ignoreNextPopstate = false;
+        }
+      } else {
+        hideModalDOM(id);
+      }
+    }
+
+    function switchTab(tab) {
+      if (tab === activeTab) return;
+      if (tab !== 'residents' && activeTab === 'residents') {
+        try {
+          window.history.pushState({ level: 'tab', tab }, '');
+        } catch (e) {}
+      }
+      activateTabDOM(tab);
+    }
+
+    function activateTabDOM(tab) {
+      activeTab = tab;
+      ['residents', 'expenses', 'report', 'backup'].forEach((t) => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. STORAGE & UNDO
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state = createInitialState();
+          saveState();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.residents)) throw new Error('Invalid');
+        if (!parsed.expenseNotes) parsed.expenseNotes = {};
+        state = parsed;
+      } catch (err) {
+        state = createInitialState();
+        saveState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('تعذر الحفظ التلقائي على الهاتف', 'error');
+      }
+    }
+
+    function pushUndo(label) {
+      undoStack.push({ label, snapshot: JSON.stringify(state) });
+      if (undoStack.length > 20) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function undoLastAction() {
+      if (undoStack.length === 0) return;
+      const item = undoStack.pop();
+      try {
+        state = JSON.parse(item.snapshot);
+        saveState();
+        updateUndoButton();
+        renderAll();
+        showToast(`تم التراجع عن: ${item.label}`, 'info');
+      } catch (e) {}
+    }
+
+    function updateUndoButton() {
+      document.getElementById('btn-undo').classList.toggle('hidden', undoStack.length === 0);
+    }
+
+    // =========================================================================
+    // 4. MATH, PRICING & DATE HELPERS
+    // =========================================================================
+    function roundMoney(v) {
+      return Math.round((Number(v) || 0) * 100) / 100;
+    }
+
+    function fmtMoney(v, force2 = false) {
+      const n = roundMoney(v);
+      if (force2) return n.toFixed(2);
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getMonthKey(y = state.targetYear, m = state.targetMonth) {
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtDateSlash(iso) {
+      return iso ? iso.replace(/-/g, '/') : '';
+    }
+
+    function monthIndex(y, m) {
+      return Number(y) * 12 + (Number(m) - 1);
+    }
+
+    function nextMonth(y, m) {
+      return Number(m) === 12 ? { year: Number(y) + 1, month: 1 } : { year: Number(y), month: Number(m) + 1 };
+    }
+
+    function prevMonth(y, m) {
+      return Number(m) === 1 ? { year: Number(y) - 1, month: 12 } : { year: Number(y), month: Number(m) - 1 };
+    }
+
+    function formatPaidUntil(y, m) {
+      return `${y}/${m}/1`;
+    }
+
+    function getRateForMonth(year, month) {
+      const y = Number(year);
+      if (y <= 2025) return Number(state.rate2025 ?? 5);
+      if (y === 2026) return Number(state.rate2026 ?? 4);
+      return Number(state.rate2027 ?? 5);
+    }
+
+    /**
+     * Positive => owed amount; 0 => paid up; Negative => credit ahead.
+     */
+    function calculateNetOwed(res, targetYear = state.targetYear, targetMonth = state.targetMonth) {
+      const pIdx = monthIndex(res.paidYear, res.paidMonth);
+      const tIdx = monthIndex(targetYear, targetMonth);
+      let base = 0;
+
+      if (pIdx <= tIdx) {
+        let y = Number(res.paidYear);
+        let m = Number(res.paidMonth);
+        while (monthIndex(y, m) <= tIdx) {
+          base = roundMoney(base + getRateForMonth(y, m));
+          const nxt = nextMonth(y, m);
+          y = nxt.year;
+          m = nxt.month;
+        }
+        return roundMoney(base - Number(res.partialPaid || 0) + Number(res.carryOwed || 0));
+      } else {
+        // Credit ahead: sum rates from (target + 1) up to paidUntil exclusive
+        let cur = nextMonth(targetYear, targetMonth);
+        while (monthIndex(cur.year, cur.month) < pIdx) {
+          base = roundMoney(base + getRateForMonth(cur.year, cur.month));
+          cur = nextMonth(cur.year, cur.month);
+        }
+        const credit = roundMoney(base + Number(res.partialPaid || 0) - Number(res.carryOwed || 0));
+        return roundMoney(-credit);
+      }
+    }
+
+    /**
+     * Applies regular subscription payment amount to resident.
+     */
+    function applySubscriptionPayment(res, amount) {
+      let rem = roundMoney(Math.max(0, Number(amount) || 0));
+      if (res.carryOwed > 0 && rem > 0) {
+        const used = Math.min(rem, res.carryOwed);
+        res.carryOwed = roundMoney(res.carryOwed - used);
+        rem = roundMoney(rem - used);
+      }
+      if (rem > 0) {
+        res.partialPaid = roundMoney(Number(res.partialPaid || 0) + rem);
+        let guard = 0;
+        while (guard < 600) {
+          guard++;
+          const rate = getRateForMonth(res.paidYear, res.paidMonth);
+          if (rate <= 0 || res.partialPaid < rate - 0.001) break;
+          res.partialPaid = roundMoney(Math.max(0, res.partialPaid - rate));
+          const nxt = nextMonth(res.paidYear, res.paidMonth);
+          res.paidYear = nxt.year;
+          res.paidMonth = nxt.month;
+        }
+      }
+    }
+
+    /**
+     * Gets a resident's payments summary for a given month (regular + elevator + notes).
+     */
+    function getResidentMonthPayments(residentId, y = state.targetYear, m = state.targetMonth) {
+      const list = state.payments.filter(
+        (p) => p.residentId === residentId && Number(p.targetYear) === Number(y) && Number(p.targetMonth) === Number(m)
+      );
+      let reg = 0;
+      let elev = 0;
+      const notes = [];
+      list.forEach((p) => {
+        reg = roundMoney(reg + Number(p.regularAmount || 0));
+        elev = roundMoney(elev + Number(p.elevatorAmount || 0));
+        if (p.note && p.note.trim()) notes.push(p.note.trim());
+      });
+      return {
+        reg,
+        elev,
+        total: roundMoney(reg + elev),
+        notesText: notes.join('، ')
+      };
+    }
+
+    function formatPaymentNoteText(mp) {
+      const parts = [];
+      if (mp.reg > 0) parts.push(`${fmtMoney(mp.reg)} د`);
+      if (mp.elev > 0) parts.push(`${fmtMoney(mp.elev)} د صيانة مصعد`);
+      let base = parts.length ? parts.join(' + ') : '—';
+      if (mp.notesText) {
+        base = base === '—' ? mp.notesText : `${base} - ${mp.notesText}`;
+      }
+      return base;
+    }
+
+    function getMonthSummary(y = state.targetYear, m = state.targetMonth) {
+      let totalOwed = 0;
+      let collectedReg = 0;
+      let collectedElev = 0;
+
+      state.residents.forEach((r) => {
+        const net = calculateNetOwed(r, y, m);
+        if (net > 0) totalOwed = roundMoney(totalOwed + net);
+      });
+
+      state.payments
+        .filter((p) => Number(p.targetYear) === Number(y) && Number(p.targetMonth) === Number(m))
+        .forEach((p) => {
+          collectedReg = roundMoney(collectedReg + Number(p.regularAmount || 0));
+          collectedElev = roundMoney(collectedElev + Number(p.elevatorAmount || 0));
+        });
+
+      const monthExpenses = state.expenses.filter(
+        (e) => Number(e.targetYear) === Number(y) && Number(e.targetMonth) === Number(m)
+      );
+      const expensesTotal = roundMoney(monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0));
+
+      return {
+        cashBalance: roundMoney(state.cashBalance),
+        totalOwed,
+        collectedReg,
+        collectedElev,
+        collectedAll: roundMoney(collectedReg + collectedElev),
+        monthExpenses,
+        expensesTotal
+      };
+    }
+
+    // =========================================================================
+    // 5. RENDERING ALL SECTIONS
+    // =========================================================================
+    function stepMonth(delta) {
+      const nxt = delta > 0
+        ? nextMonth(state.targetYear, state.targetMonth)
+        : prevMonth(state.targetYear, state.targetMonth);
+      if (nxt.year < 2023 || nxt.year > 2035) return;
+      state.targetYear = nxt.year;
+      state.targetMonth = nxt.month;
+      saveState();
+      renderAll();
+    }
+
+    function renderHeader() {
+      const sum = getMonthSummary();
+      const rate = getRateForMonth(state.targetYear, state.targetMonth);
+      document.getElementById('hdr-rate-info').textContent = `اشتراك هذا الشهر: ${fmtMoney(rate)} د.أ`;
+      document.getElementById('hdr-month-num').textContent = `${state.targetMonth} / ${state.targetYear}`;
+      document.getElementById('hdr-month-name').textContent = `${ARABIC_MONTHS[state.targetMonth - 1]} ${state.targetYear}`;
+
+      const cashEl = document.getElementById('kpi-cash');
+      cashEl.textContent = `${fmtMoney(sum.cashBalance, true)} د.أ`;
+      cashEl.className = `kpi-val ${sum.cashBalance >= 0 ? 'c-primary' : 'c-owed'}`;
+
+      document.getElementById('kpi-collected').textContent = `${fmtMoney(sum.collectedAll)} د.أ`;
+      document.getElementById('kpi-owed').textContent = `${fmtMoney(sum.totalOwed)} د.أ`;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderResidentsTab();
+      renderExpensesTab();
+      renderReportTab();
+      renderBackupTab();
+    }
+
+    // =========================================================================
+    // 6. TAB 1: RESIDENTS
+    // =========================================================================
+    function setResidentFilter(f) {
+      residentFilter = f;
+      renderResidentsTab();
+    }
+
+    function resetSearchAndFilter() {
+      document.getElementById('resident-search').value = '';
+      residentFilter = 'all';
+      renderResidentsTab();
+    }
+
+    function renderResidentsTab() {
+      const enriched = state.residents.map((res, idx) => ({
+        res,
+        idx,
+        netOwed: calculateNetOwed(res),
+        mp: getResidentMonthPayments(res.id)
+      }));
+
+      document.getElementById('cnt-all').textContent = enriched.length;
+      document.getElementById('cnt-owed').textContent = enriched.filter((x) => x.netOwed > 0).length;
+      document.getElementById('cnt-paid-month').textContent = enriched.filter((x) => x.mp.total > 0).length;
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === residentFilter);
+      });
+
+      const q = (document.getElementById('resident-search').value || '').trim().toLowerCase();
+      const filtered = enriched.filter(({ res, netOwed, mp }) => {
+        if (residentFilter === 'owed' && netOwed <= 0) return false;
+        if (residentFilter === 'paidMonth' && mp.total <= 0) return false;
+        if (q && !res.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('residents-list');
+      const emptyEl = document.getElementById('residents-empty');
+
+      if (!filtered.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = filtered
+        .map(({ res, idx, netOwed, mp }) => {
+          let badgeHtml = '';
+          if (netOwed > 0) {
+            badgeHtml = `<span class="badge badge-owed">عليه ${fmtMoney(netOwed)} د</span>`;
+          } else if (netOwed < 0) {
+            badgeHtml = `<span class="badge badge-credit">مسدّد (+${fmtMoney(Math.abs(netOwed))} د)</span>`;
+          } else {
+            badgeHtml = `<span class="badge badge-paid">مسدّد ✓</span>`;
+          }
+
+          const pills = [];
+          if (mp.total > 0) {
+            const pParts = [];
+            if (mp.reg > 0) pParts.push(`${fmtMoney(mp.reg)} د`);
+            if (mp.elev > 0) pParts.push(`${fmtMoney(mp.elev)} د مصعد`);
+            pills.push(`<span class="pill pill-green">دفع هذا الشهر: ${pParts.join(' + ')}</span>`);
+          }
+          if (Number(res.partialPaid || 0) > 0) {
+            pills.push(`<span class="pill pill-slate">مدفوع ${fmtMoney(res.partialPaid)} د من الشهر</span>`);
+          }
+
+          return `
+            <article class="res-card">
+              <div class="res-top">
+                <div class="res-title-wrap">
+                  <span class="res-num">${idx + 1}</span>
+                  <h2 class="res-name">${escapeHtml(res.name)}</h2>
+                </div>
+                ${badgeHtml}
+              </div>
+
+              <div class="res-meta">
+                <span style="color:var(--muted);font-weight:700;">واصل لشهر:</span>
+                <strong class="c-primary" dir="ltr">${formatPaidUntil(res.paidYear, res.paidMonth)}</strong>
+                ${pills.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-right:auto;">${pills.join('')}</div>` : ''}
+              </div>
+
+              <div class="res-actions">
+                <button class="btn btn-paid" onclick="openPaymentModal(${res.id})">+ تسجيل دفعة</button>
+                <button class="btn btn-soft" onclick="openStatementModal(${res.id})">السجل</button>
+                <button class="btn btn-soft" onclick="openEditResidentModal(${res.id})">تعديل</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 7. RECORD PAYMENT (REGULAR + ELEVATOR MAINTENANCE)
+    // =========================================================================
+    function openPaymentModal(resId) {
+      const res = state.residents.find((r) => r.id === resId);
+      if (!res) return;
+
+      const net = calculateNetOwed(res);
+      document.getElementById('pm-res-id').value = String(res.id);
+      document.getElementById('pm-name').textContent = res.name;
+      document.getElementById('pm-cur-date').textContent = formatPaidUntil(res.paidYear, res.paidMonth);
+
+      const curOwedEl = document.getElementById('pm-cur-owed');
+      if (net > 0) {
+        curOwedEl.textContent = `عليه ${fmtMoney(net)} د.أ`;
+        curOwedEl.className = 'c-owed';
+      } else if (net < 0) {
+        curOwedEl.textContent = `له +${fmtMoney(Math.abs(net))} د.أ`;
+        curOwedEl.className = 'c-primary';
+      } else {
+        curOwedEl.textContent = 'مسدّد ✓';
+        curOwedEl.className = 'c-paid';
+      }
+
+      const fullChip = document.getElementById('pm-full-chip');
+      if (net > 0) {
+        fullChip.dataset.val = String(net);
+        fullChip.textContent = `كامل الذمة (${fmtMoney(net)} د)`;
+        fullChip.classList.remove('hidden');
+      } else {
+        fullChip.classList.add('hidden');
+      }
+
+      const defaultRate = getRateForMonth(res.paidYear, res.paidMonth);
+      document.getElementById('pm-amount').value = fmtMoney(net > 0 && net < defaultRate ? net : defaultRate);
+      document.getElementById('pm-elev-amount').value = '0';
+      document.getElementById('pm-add-elev-cash').checked = true;
+      document.getElementById('pm-note').value = '';
+      document.getElementById('pm-date').value = getTodayISO();
+
+      openModal('payment-modal');
+    }
+
+    function setRegAmount(v) {
+      document.getElementById('pm-amount').value = fmtMoney(v);
+    }
+
+    function setFullOwedAmount() {
+      const v = parseFloat(document.getElementById('pm-full-chip').dataset.val);
+      if (v > 0) document.getElementById('pm-amount').value = fmtMoney(v);
+    }
+
+    function setElevAmount(v) {
+      document.getElementById('pm-elev-amount').value = fmtMoney(v);
+    }
+
+    function submitPayment(e) {
+      e.preventDefault();
+      const resId = Number(document.getElementById('pm-res-id').value);
+      const res = state.residents.find((r) => r.id === resId);
+      if (!res) return;
+
+      const regAmt = roundMoney(Math.max(0, parseFloat(document.getElementById('pm-amount').value) || 0));
+      const elevAmt = roundMoney(Math.max(0, parseFloat(document.getElementById('pm-elev-amount').value) || 0));
+      const addElevToCash = document.getElementById('pm-add-elev-cash').checked;
+      const note = document.getElementById('pm-note').value.trim();
+      const date = document.getElementById('pm-date').value || getTodayISO();
+
+      if (regAmt <= 0 && elevAmt <= 0) {
+        showToast('أدخل مبلغ الاشتراك أو مبلغ صيانة المصعد', 'error');
+        return;
+      }
+
+      pushUndo(`دفعة ${res.name}`);
+
+      const prevSnapshot = {
+        paidYear: res.paidYear,
+        paidMonth: res.paidMonth,
+        carryOwed: res.carryOwed,
+        partialPaid: res.partialPaid
+      };
+      const prevStatus = formatPaidUntil(res.paidYear, res.paidMonth);
+
+      if (regAmt > 0) {
+        applySubscriptionPayment(res, regAmt);
+      }
+
+      const cashAdded = roundMoney(regAmt + (addElevToCash ? elevAmt : 0));
+      state.cashBalance = roundMoney(Number(state.cashBalance || 0) + cashAdded);
+
+      const newStatus = formatPaidUntil(res.paidYear, res.paidMonth);
+      const payment = {
+        id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        residentId: res.id,
+        residentName: res.name,
+        regularAmount: regAmt,
+        elevatorAmount: elevAmt,
+        cashAdded,
+        date,
+        targetYear: state.targetYear,
+        targetMonth: state.targetMonth,
+        note,
+        prevStatus,
+        newStatus,
+        prevSnapshot
+      };
+      state.payments.push(payment);
+      lastReceiptPaymentId = payment.id;
+
+      saveState();
+      closeModal('payment-modal');
+      renderAll();
+      showReceiptModal(res, payment);
+    }
+
+    function showReceiptModal(res, p) {
+      const parts = [];
+      if (p.regularAmount > 0) parts.push(`${fmtMoney(p.regularAmount)} د.أ اشتراك شهري`);
+      if (p.elevatorAmount > 0) parts.push(`${fmtMoney(p.elevatorAmount)} د.أ صيانة مصعد`);
+
+      document.getElementById('rc-box').innerHTML = `
+        <div>الساكن: <span class="c-primary">${escapeHtml(res.name)}</span></div>
+        <div>المدفوع: <span class="c-paid">${parts.join(' + ')}</span></div>
+        <div>واصل لشهر: <span class="c-primary" dir="ltr">${formatPaidUntil(res.paidYear, res.paidMonth)}</span></div>
+        <div>التاريخ: ${fmtDateSlash(p.date)}</div>
+      `;
+      openModal('receipt-modal');
+    }
+
+    function sendLastReceiptWhatsApp() {
+      const p = state.payments.find((x) => x.id === lastReceiptPaymentId);
+      if (!p) return;
+      const res = state.residents.find((r) => r.id === p.residentId);
+      if (!res) return;
+
+      const parts = [];
+      if (p.regularAmount > 0) parts.push(`${fmtMoney(p.regularAmount)} د.أ اشتراك`);
+      if (p.elevatorAmount > 0) parts.push(`${fmtMoney(p.elevatorAmount)} د.أ صيانة مصعد`);
+
+      const text = [
+        `السلام عليكم ورحمة الله وبركاته 🌹`,
+        `*${APP_TITLE}*`,
+        `وصل استلام للجار العزيز: *${res.name}*`,
+        `✅ المبلغ المدفوع: *${parts.join(' + ')}*`,
+        `📅 واصل لشهر: *${formatPaidUntil(res.paidYear, res.paidMonth)}*`,
+        `📆 التاريخ: ${fmtDateSlash(p.date)}`,
+        `بارك الله فيكم وشكراً لتعاونكم 🏢`
+      ].join('\n');
+
+      copyText(text, 'تم نسخ الوصل وفتح واتساب');
+      openWhatsApp(res.phone, text);
+    }
+
+    function undoFromReceipt() {
+      closeModal('receipt-modal');
+      undoLastAction();
+    }
+
+    // =========================================================================
+    // 8. STATEMENT & EDIT RESIDENT MODALS
+    // =========================================================================
+    function openStatementModal(resId) {
+      const res = state.residents.find((r) => r.id === resId);
+      if (!res) return;
+
+      document.getElementById('st-res-id').value = String(res.id);
+      document.getElementById('st-name').textContent = res.name;
+
+      const list = state.payments.filter((p) => p.residentId === res.id).slice().reverse();
+      const box = document.getElementById('st-list');
+
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-weight:700;">لا توجد دفعات مسجلة بعد</div>`;
+      } else {
+        box.innerHTML = list.map((p) => {
+          const parts = [];
+          if (p.regularAmount > 0) parts.push(`${fmtMoney(p.regularAmount)} د اشتراك`);
+          if (p.elevatorAmount > 0) parts.push(`${fmtMoney(p.elevatorAmount)} د مصعد`);
+          return `
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div class="c-paid" style="font-weight:900;">${parts.join(' + ')}</div>
+                <div style="font-size:12.5px;color:var(--muted);font-weight:700;">${fmtDateSlash(p.date)} | ${escapeHtml(p.prevStatus)} ← ${escapeHtml(p.newStatus)}</div>
+                ${p.note ? `<div style="font-size:12.5px;color:#334155;">${escapeHtml(p.note)}</div>` : ''}
+              </div>
+              <button class="btn btn-danger-soft" style="min-height:40px;padding:4px 10px;font-size:13px;" onclick="promptDeletePayment('${p.id}')">حذف</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      openModal('statement-modal');
+    }
+
+    function sendReminderWhatsApp() {
+      const resId = Number(document.getElementById('st-res-id').value);
+      const res = state.residents.find((r) => r.id === resId);
+      if (!res) return;
+      const net = calculateNetOwed(res);
+      const paidUntil = formatPaidUntil(res.paidYear, res.paidMonth);
+      const text = net > 0
+        ? `السلام عليكم ورحمة الله وبركاته 🌹\nالجار العزيز *${res.name}*،\nنود تذكيركم بلطف باشتراك صندوق العمارة حتى ${state.targetMonth}/${state.targetYear}:\n📅 واصل لشهر: *${paidUntil}*\n💰 المطلوب: *${fmtMoney(net)} د.أ*\nشاكرين تعاونكم 🏢`
+        : `السلام عليكم ورحمة الله وبركاته 🌹\nالجار العزيز *${res.name}*،\nحسابكم في صندوق العمارة مسدّد حتى *${paidUntil}* ✅\nشكراً لالتزامكم 🏢`;
+      copyText(text, 'تم نسخ التذكير وفتح واتساب');
+      openWhatsApp(res.phone, text);
+    }
+
+    function promptDeletePayment(payId) {
+      const p = state.payments.find((x) => x.id === payId);
+      if (!p) return;
+      showConfirm('حذف الدفعة', `هل تريد حذف هذه الدفعة لـ "${p.residentName}"؟`, () => {
+        pushUndo(`حذف دفعة ${p.residentName}`);
+        const res = state.residents.find((r) => r.id === p.residentId);
+        const resPays = state.payments.filter((x) => x.residentId === p.residentId);
+        const isLatest = resPays.length && resPays[resPays.length - 1].id === p.id;
+        if (res && p.regularAmount > 0 && isLatest && p.prevSnapshot) {
+          res.paidYear = p.prevSnapshot.paidYear;
+          res.paidMonth = p.prevSnapshot.paidMonth;
+          res.carryOwed = p.prevSnapshot.carryOwed;
+          res.partialPaid = p.prevSnapshot.partialPaid;
+        }
+        state.cashBalance = roundMoney(Number(state.cashBalance || 0) - Number(p.cashAdded || 0));
+        state.payments = state.payments.filter((x) => x.id !== payId);
+        saveState();
+        renderAll();
+        if (res) {
+          hideModalDOM('statement-modal');
+          openModalStack.pop();
+          openStatementModal(res.id);
+        }
+        showToast('تم حذف الدفعة', 'info');
+      });
+    }
+
+    function populateMonthYearSelects() {
+      document.getElementById('er-month').innerHTML = ARABIC_MONTHS.map((m, i) => `<option value="${i + 1}">${i + 1} - ${m}</option>`).join('');
+      let yHtml = '';
+      for (let y = 2021; y <= 2033; y++) yHtml += `<option value="${y}">${y}</option>`;
+      document.getElementById('er-year').innerHTML = yHtml;
+    }
+
+    function openEditResidentModal(resId) {
+      const res = state.residents.find((r) => r.id === resId);
+      if (!res) return;
+      document.getElementById('er-id').value = String(res.id);
+      document.getElementById('er-name').value = res.name;
+      document.getElementById('er-phone').value = res.phone || '';
+      document.getElementById('er-month').value = String(res.paidMonth);
+      document.getElementById('er-year').value = String(res.paidYear);
+      document.getElementById('er-carry').value = fmtMoney(res.carryOwed || 0);
+      document.getElementById('er-partial').value = fmtMoney(res.partialPaid || 0);
+      openModal('edit-resident-modal');
+    }
+
+    function submitEditResident(e) {
+      e.preventDefault();
+      const resId = Number(document.getElementById('er-id').value);
+      const res = state.residents.find((r) => r.id === resId);
+      if (!res) return;
+      pushUndo(`تعديل ${res.name}`);
+      res.name = document.getElementById('er-name').value.trim() || res.name;
+      res.phone = document.getElementById('er-phone').value.trim();
+      res.paidMonth = Number(document.getElementById('er-month').value);
+      res.paidYear = Number(document.getElementById('er-year').value);
+      res.carryOwed = roundMoney(parseFloat(document.getElementById('er-carry').value) || 0);
+      res.partialPaid = roundMoney(Math.max(0, parseFloat(document.getElementById('er-partial').value) || 0));
+      saveState();
+      closeModal('edit-resident-modal');
+      renderAll();
+      showToast('تم حفظ التعديلات', 'success');
+    }
+
+    // =========================================================================
+    // 9. TAB 2: EXPENSES (كهرباء، نظافة/شطف درج، صيانة عامة، صيانة مصعد، أخرى)
+    // =========================================================================
+    function renderExpenseCatChips() {
+      const cur = document.getElementById('exp-cat').value || EXPENSE_CATEGORIES[0];
+      document.getElementById('exp-cat-chips').innerHTML = EXPENSE_CATEGORIES.map((c) => `
+        <button type="button" class="chip-btn ${c === cur ? 'active' : ''}" onclick="selectExpCat('${c}')">${c}</button>
+      `).join('');
+    }
+
+    function selectExpCat(cat) {
+      document.getElementById('exp-cat').value = cat;
+      renderExpenseCatChips();
+    }
+
+    function openAddExpenseModal() {
+      document.getElementById('exp-cat').value = EXPENSE_CATEGORIES[0];
+      renderExpenseCatChips();
+      document.getElementById('exp-amount').value = '';
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-date').value = getTodayISO();
+      openModal('expense-modal');
+    }
+
+    function submitExpense(e) {
+      e.preventDefault();
+      const category = document.getElementById('exp-cat').value || 'أخرى';
+      const amount = roundMoney(parseFloat(document.getElementById('exp-amount').value));
+      const description = document.getElementById('exp-desc').value.trim() || category;
+      const date = document.getElementById('exp-date').value || getTodayISO();
+
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً', 'error');
+        return;
+      }
+
+      pushUndo(`مصروف ${category}`);
+      state.cashBalance = roundMoney(Number(state.cashBalance || 0) - amount);
+      state.expenses.push({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        category,
+        amount,
+        description,
+        date,
+        targetYear: state.targetYear,
+        targetMonth: state.targetMonth
+      });
+
+      saveState();
+      closeModal('expense-modal');
+      renderAll();
+      showToast(`تم خصم ${fmtMoney(amount)} د.أ من الصندوق`, 'success');
+    }
+
+    function saveMonthlyExpenseNote(val) {
+      const key = getMonthKey();
+      if (!state.expenseNotes) state.expenseNotes = {};
+      state.expenseNotes[key] = val;
+      saveState();
+
+      // Sync both textareas and report preview
+      const t1 = document.getElementById('exp-tab-notes');
+      const t2 = document.getElementById('rpt-exp-notes-input');
+      if (t1 && t1 !== document.activeElement) t1.value = val;
+      if (t2 && t2 !== document.activeElement) t2.value = val;
+      renderExpensesReport();
+    }
+
+    function renderExpensesTab() {
+      const sum = getMonthSummary();
+      const mLbl = `${state.targetMonth} / ${state.targetYear}`;
+      document.getElementById('exp-month-lbl').textContent = mLbl;
+      document.getElementById('exp-notes-month-lbl').textContent = mLbl;
+      document.getElementById('exp-month-total').textContent = `${fmtMoney(sum.expensesTotal)} د.أ`;
+
+      const noteVal = (state.expenseNotes && state.expenseNotes[getMonthKey()]) || '';
+      const t1 = document.getElementById('exp-tab-notes');
+      if (t1 !== document.activeElement) t1.value = noteVal;
+
+      const listEl = document.getElementById('expenses-list');
+      const emptyEl = document.getElementById('expenses-empty');
+
+      if (!sum.monthExpenses.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = sum.monthExpenses.slice().reverse().map((e) => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <span class="pill" style="background:var(--owed-soft);color:var(--owed);">${escapeHtml(e.category)}</span>
+            <span style="font-size:12px;color:#64748b;font-weight:700;margin-right:6px;">${fmtDateSlash(e.date)}</span>
+            <div style="font-weight:800;margin-top:4px;">${escapeHtml(e.description)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <strong class="c-owed" style="font-size:18px;">${fmtMoney(e.amount)} د</strong>
+            <button class="btn btn-danger-soft" style="min-height:42px;padding:4px 10px;font-size:13px;" onclick="promptDeleteExpense('${e.id}')">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function promptDeleteExpense(expId) {
+      const e = state.expenses.find((x) => x.id === expId);
+      if (!e) return;
+      showConfirm('حذف المصروف', `حذف "${e.description}" (${fmtMoney(e.amount)} د.أ) وإعادة المبلغ للصندوق؟`, () => {
+        pushUndo(`حذف مصروف ${e.category}`);
+        state.cashBalance = roundMoney(Number(state.cashBalance || 0) + Number(e.amount || 0));
+        state.expenses = state.expenses.filter((x) => x.id !== expId);
+        saveState();
+        renderAll();
+        showToast('تم حذف المصروف', 'info');
+      });
+    }
+
+    // =========================================================================
+    // 10. TAB 3: REPORTS (SUB-TAB 1: RESIDENTS | SUB-TAB 2: EXPENSES)
+    // =========================================================================
+    function setReportSubTab(st) {
+      reportSubTab = st;
+      renderReportTab();
+    }
+
+    function setReportMode(mode) {
+      reportMode = mode;
+      renderResidentsReport();
+    }
+
+    function renderReportTab() {
+      document.getElementById('subtab-btn-residents').classList.toggle('active', reportSubTab === 'residents');
+      document.getElementById('subtab-btn-expenses').classList.toggle('active', reportSubTab === 'expenses');
+      document.getElementById('report-sub-residents').classList.toggle('hidden', reportSubTab !== 'residents');
+      document.getElementById('report-sub-expenses').classList.toggle('hidden', reportSubTab !== 'expenses');
+      renderResidentsReport();
+      renderExpensesReport();
+    }
+
+    function getResidentsReportRows() {
+      let total = 0;
+      const rows = state.residents.map((res, i) => {
+        const paidUntil = formatPaidUntil(res.paidYear, res.paidMonth);
+        const mp = getResidentMonthPayments(res.id);
+        let noteText = '';
+        let tone = 'muted';
+
+        if (reportMode === 'paid') {
+          total = roundMoney(total + mp.total);
+          noteText = formatPaymentNoteText(mp);
+          tone = mp.total > 0 ? 'paid' : 'muted';
+        } else {
+          const net = calculateNetOwed(res);
+          if (net > 0) {
+            total = roundMoney(total + net);
+            noteText = `عليه ${fmtMoney(net)} د`;
+            tone = 'owed';
+          } else if (net < 0) {
+            noteText = `مسدّد (+${fmtMoney(Math.abs(net))} د)`;
+            tone = 'primary';
+          } else {
+            noteText = 'مسدّد';
+            tone = 'paid';
+          }
+          if (mp.elev > 0) {
+            noteText += ` | +${fmtMoney(mp.elev)} د صيانة مصعد`;
+          }
+        }
+        return { num: i + 1, name: res.name, paidUntil, noteText, tone };
+      });
+      return { rows, total };
+    }
+
+    function renderResidentsReport() {
+      const sum = getMonthSummary();
+      const { rows, total } = getResidentsReportRows();
+      const includeSummary = document.getElementById('rpt-include-summary').checked;
+
+      document.getElementById('rpt-mode-paid').classList.toggle('active', reportMode === 'paid');
+      document.getElementById('rpt-mode-owed').classList.toggle('active', reportMode === 'owed');
+
+      document.getElementById('res-rpt-title').textContent = `تقرير دفعات صندوق العمارة — شهر ${state.targetMonth} / ${state.targetYear}`;
+      document.getElementById('res-rpt-sub').textContent = `${ARABIC_MONTHS[state.targetMonth - 1]} ${state.targetYear} — ${reportMode === 'paid' ? 'المدفوع هذا الشهر' : 'المطلوب (الذمم)'}`;
+      document.getElementById('res-rpt-total-lbl').textContent = reportMode === 'paid'
+        ? `إجمالي المدفوع في شهر ${state.targetMonth}/${state.targetYear}`
+        : `إجمالي المطلوب حتى ${state.targetMonth}/${state.targetYear}`;
+      document.getElementById('res-rpt-total-val').textContent = `${fmtMoney(total)} د.أ`;
+      document.getElementById('res-rpt-date').textContent = `تاريخ الإصدار: ${fmtDateSlash(getTodayISO())}`;
+
+      document.getElementById('res-rpt-tbody').innerHTML = rows.map((r) => {
+        const cls = r.tone === 'owed' ? 'c-owed t-bold' : r.tone === 'paid' ? 'c-paid t-bold' : r.tone === 'primary' ? 'c-primary t-bold' : '';
+        return `
+          <tr>
+            <td class="t-center" style="color:#64748b;font-weight:700;">${r.num}</td>
+            <td class="t-bold">${escapeHtml(r.name)}</td>
+            <td class="t-center c-primary t-bold" dir="ltr">${r.paidUntil}</td>
+            <td class="t-center ${cls}">${escapeHtml(r.noteText)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const sumBox = document.getElementById('res-rpt-summary');
+      sumBox.classList.toggle('hidden', !includeSummary);
+      if (includeSummary) {
+        document.getElementById('res-rpt-sum-cash').textContent = `${fmtMoney(sum.cashBalance, true)} د.أ`;
+        document.getElementById('res-rpt-sum-in').textContent = `${fmtMoney(sum.collectedAll)} د.أ`;
+        document.getElementById('res-rpt-sum-out').textContent = `${fmtMoney(sum.expensesTotal)} د.أ`;
+      }
+    }
+
+    function renderExpensesReport() {
+      const sum = getMonthSummary();
+      const mLbl = `${state.targetMonth} / ${state.targetYear}`;
+      const noteVal = (state.expenseNotes && state.expenseNotes[getMonthKey()]) || '';
+
+      document.getElementById('rpt-exp-notes-month').textContent = mLbl;
+      const t2 = document.getElementById('rpt-exp-notes-input');
+      if (t2 !== document.activeElement) t2.value = noteVal;
+
+      document.getElementById('exp-rpt-title').textContent = `تقرير مصروفات العمارة — شهر ${mLbl}`;
+      document.getElementById('exp-rpt-sub').textContent = `${ARABIC_MONTHS[state.targetMonth - 1]} ${state.targetYear}`;
+      document.getElementById('exp-rpt-total').textContent = `${fmtMoney(sum.expensesTotal)} د.أ`;
+      document.getElementById('exp-rpt-date').textContent = `تاريخ الإصدار: ${fmtDateSlash(getTodayISO())}`;
+
+      const tbody = document.getElementById('exp-rpt-tbody');
+      if (!sum.monthExpenses.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="t-center" style="padding:18px;color:#64748b;font-weight:700;">لا توجد مصروفات مسجلة لهذا الشهر</td></tr>`;
+      } else {
+        tbody.innerHTML = sum.monthExpenses.map((e, i) => `
+          <tr>
+            <td class="t-center" style="color:#64748b;font-weight:700;">${i + 1}</td>
+            <td class="t-center t-bold c-primary">${escapeHtml(e.category)}</td>
+            <td class="t-bold">${escapeHtml(e.description)}</td>
+            <td class="t-center c-owed t-bold">${fmtMoney(e.amount)} د.أ</td>
+          </tr>
+        `).join('');
+      }
+
+      const nBox = document.getElementById('exp-rpt-notes-box');
+      if (noteVal.trim()) {
+        nBox.classList.remove('hidden');
+        document.getElementById('exp-rpt-notes-text').textContent = noteVal.trim();
+      } else {
+        nBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 11. OFFLINE CANVAS PNG EXPORTS, WHATSAPP TEXT & PRINT
+    // =========================================================================
+    async function exportResidentsReportPNG() {
+      const btn = document.getElementById('btn-res-png');
+      const oldTxt = btn.textContent;
+      try {
+        btn.disabled = true;
+        btn.textContent = 'جاري تجهيز الصورة...';
+
+        const sum = getMonthSummary();
+        const { rows, total } = getResidentsReportRows();
+        const includeSummary = document.getElementById('rpt-include-summary').checked;
+
+        const scale = 2;
+        const W = 1040;
+        const padX = 32;
+        const tableW = W - padX * 2;
+        const headerH = 126;
+        const headH = 54;
+        const rowH = 52;
+        const totH = 58;
+        const sumH = includeSummary ? 136 : 0;
+        const footH = 56;
+        const H = headerH + 24 + headH + rows.length * rowH + totH + (includeSummary ? 22 + sumH : 0) + footH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        const font = "'Segoe UI', Tahoma, Arial, sans-serif";
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Banner
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(0, 0, W, headerH);
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 30px ${font}`;
+        ctx.fillText(`تقرير دفعات صندوق العمارة — شهر ${state.targetMonth} / ${state.targetYear}`, W / 2, 46);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = `bold 20px ${font}`;
+        ctx.fillText(`${ARABIC_MONTHS[state.targetMonth - 1]} ${state.targetYear} — ${reportMode === 'paid' ? 'المدفوع هذا الشهر' : 'المطلوب (الذمم)'}`, W / 2, 90);
+
+        // Columns (RTL): # | الاسم | واصل إلى تاريخ | ملاحظات
+        const cNum = 58;
+        const cDate = 185;
+        const cNote = 355;
+        const cName = tableW - cNum - cDate - cNote;
+
+        const xR = W - padX;
+        const x1 = xR - cNum;
+        const x2 = x1 - cName;
+        const x3 = x2 - cDate;
+        const xL = padX;
+
+        let y = headerH + 24;
+        ctx.fillStyle = '#e6f1f4';
+        ctx.fillRect(xL, y, tableW, headH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(xL, y, tableW, headH);
+        [x1, x2, x3].forEach((vx) => { ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx, y + headH); ctx.stroke(); });
+
+        ctx.fillStyle = '#0f4c5c';
+        ctx.font = `bold 20px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('#', xR - cNum / 2, y + headH / 2);
+        ctx.textAlign = 'right';
+        ctx.fillText('الاسم', x1 - 14, y + headH / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('واصل إلى تاريخ', x2 - cDate / 2, y + headH / 2);
+        ctx.fillText('ملاحظات', x3 - cNote / 2, y + headH / 2);
+
+        y += headH;
+
+        rows.forEach((r, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          ctx.fillRect(xL, y, tableW, rowH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(xL, y, tableW, rowH);
+          [x1, x2, x3].forEach((vx) => { ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx, y + rowH); ctx.stroke(); });
+
+          const my = y + rowH / 2;
+          ctx.fillStyle = '#64748b';
+          ctx.font = `bold 18px ${font}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(r.num), xR - cNum / 2, my);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `bold 19px ${font}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(r.name, x1 - 14, my);
+
+          ctx.save();
+          ctx.direction = 'ltr';
+          ctx.fillStyle = '#0f4c5c';
+          ctx.font = `bold 18px ${font}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(r.paidUntil, x2 - cDate / 2, my);
+          ctx.restore();
+
+          ctx.fillStyle = r.tone === 'owed' ? '#b91c1c' : r.tone === 'paid' ? '#15803d' : r.tone === 'primary' ? '#0f4c5c' : '#94a3b8';
+          ctx.font = `bold 18px ${font}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(r.noteText, x3 - cNote / 2, my, cNote - 16);
+
+          y += rowH;
+        });
+
+        // Total Row
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(xL, y, tableW, totH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 20px ${font}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(
+          reportMode === 'paid' ? `إجمالي المدفوع في شهر ${state.targetMonth}/${state.targetYear}` : `إجمالي المطلوب حتى ${state.targetMonth}/${state.targetYear}`,
+          xR - 18,
+          y + totH / 2
+        );
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = `bold 22px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`${fmtMoney(total)} د.أ`, x3 - cNote / 2, y + totH / 2);
+        y += totH;
+
+        // Optional Summary Box ONLY if checked
+        if (includeSummary) {
+          y += 22;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(xL, y, tableW, sumH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(xL, y, tableW, sumH);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(xL, y, tableW, 40);
+          ctx.fillStyle = '#0f4c5c';
+          ctx.font = `bold 18px ${font}`;
+          ctx.textAlign = 'right';
+          ctx.fillText('ملخص الصندوق والمصروفات', xR - 16, y + 20);
+
+          const third = tableW / 3;
+          const items = [
+            { l: 'الرصيد الحالي', v: `${fmtMoney(sum.cashBalance, true)} د.أ`, c: '#0f4c5c' },
+            { l: 'تحصيل الشهر', v: `${fmtMoney(sum.collectedAll)} د.أ`, c: '#15803d' },
+            { l: 'مصروفات الشهر', v: `${fmtMoney(sum.expensesTotal)} د.أ`, c: '#b91c1c' }
+          ];
+          items.forEach((it, idx) => {
+            const cx = xR - third * idx - third / 2;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#64748b';
+            ctx.font = `bold 16px ${font}`;
+            ctx.fillText(it.l, cx, y + 66);
+            ctx.fillStyle = it.c;
+            ctx.font = `bold 22px ${font}`;
+            ctx.fillText(it.v, cx, y + 104);
+          });
+        }
+
+        // Footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = `bold 16px ${font}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(`تاريخ الإصدار: ${fmtDateSlash(getTodayISO())}`, xR, H - 26);
+        ctx.textAlign = 'left';
+        ctx.fillText(APP_TITLE, xL, H - 26);
+
+        await shareOrDownloadCanvas(canvas, `تقرير-الدفعات-${state.targetYear}-${state.targetMonth}.png`);
+      } catch (err) {
+        showToast('تعذر حفظ الصورة', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    }
+
+    /**
+     * Expenses Report PNG — STRICTLY NO CASH BALANCE SHOWN!
+     */
+    async function exportExpensesReportPNG() {
+      const btn = document.getElementById('btn-exp-png');
+      const oldTxt = btn.textContent;
+      try {
+        btn.disabled = true;
+        btn.textContent = 'جاري تجهيز الصورة...';
+
+        const sum = getMonthSummary();
+        const noteVal = ((state.expenseNotes && state.expenseNotes[getMonthKey()]) || '').trim();
+        const noteLines = noteVal ? noteVal.split('\n').filter((l) => l.trim()) : [];
+
+        const scale = 2;
+        const W = 980;
+        const padX = 32;
+        const tableW = W - padX * 2;
+        const headerH = 122;
+        const headH = 54;
+        const rowH = 52;
+        const rowsCount = Math.max(1, sum.monthExpenses.length);
+        const totH = 58;
+        const notesH = noteLines.length ? 48 + noteLines.length * 32 : 0;
+        const footH = 56;
+        const H = headerH + 24 + headH + rowsCount * rowH + totH + (notesH ? 22 + notesH : 0) + footH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        const font = "'Segoe UI', Tahoma, Arial, sans-serif";
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Banner
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(0, 0, W, headerH);
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 30px ${font}`;
+        ctx.fillText(`تقرير مصروفات العمارة — شهر ${state.targetMonth} / ${state.targetYear}`, W / 2, 46);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = `bold 20px ${font}`;
+        ctx.fillText(`${ARABIC_MONTHS[state.targetMonth - 1]} ${state.targetYear}`, W / 2, 88);
+
+        const cNum = 56;
+        const cCat = 190;
+        const cAmt = 160;
+        const cDesc = tableW - cNum - cCat - cAmt;
+
+        const xR = W - padX;
+        const x1 = xR - cNum;
+        const x2 = x1 - cCat;
+        const x3 = x2 - cDesc;
+        const xL = padX;
+
+        let y = headerH + 24;
+        ctx.fillStyle = '#e6f1f4';
+        ctx.fillRect(xL, y, tableW, headH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(xL, y, tableW, headH);
+        [x1, x2, x3].forEach((vx) => { ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx, y + headH); ctx.stroke(); });
+
+        ctx.fillStyle = '#0f4c5c';
+        ctx.font = `bold 20px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('م', xR - cNum / 2, y + headH / 2);
+        ctx.fillText('التصنيف', x1 - cCat / 2, y + headH / 2);
+        ctx.textAlign = 'right';
+        ctx.fillText('التفاصيل', x2 - 14, y + headH / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('المبلغ', x3 - cAmt / 2, y + headH / 2);
+
+        y += headH;
+
+        if (!sum.monthExpenses.length) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(xL, y, tableW, rowH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(xL, y, tableW, rowH);
+          ctx.fillStyle = '#64748b';
+          ctx.font = `bold 19px ${font}`;
+          ctx.textAlign = 'center';
+          ctx.fillText('لا توجد مصروفات مسجلة لهذا الشهر', W / 2, y + rowH / 2);
+          y += rowH;
+        } else {
+          sum.monthExpenses.forEach((e, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+            ctx.fillRect(xL, y, tableW, rowH);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.strokeRect(xL, y, tableW, rowH);
+            [x1, x2, x3].forEach((vx) => { ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx, y + rowH); ctx.stroke(); });
+
+            const my = y + rowH / 2;
+            ctx.fillStyle = '#64748b';
+            ctx.font = `bold 18px ${font}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(String(idx + 1), xR - cNum / 2, my);
+
+            ctx.fillStyle = '#0f4c5c';
+            ctx.font = `bold 18px ${font}`;
+            ctx.fillText(e.category, x1 - cCat / 2, my, cCat - 12);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `bold 19px ${font}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(e.description, x2 - 14, my, cDesc - 20);
+
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = `bold 19px ${font}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`${fmtMoney(e.amount)} د.أ`, x3 - cAmt / 2, my);
+
+            y += rowH;
+          });
+        }
+
+        // Total Row (NO CASH BALANCE!)
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(xL, y, tableW, totH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 20px ${font}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('إجمالي مصروفات الشهر', xR - 18, y + totH / 2);
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = `bold 22px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`${fmtMoney(sum.expensesTotal)} د.أ`, x3 - cAmt / 2, y + totH / 2);
+        y += totH;
+
+        // Monthly Notes
+        if (noteLines.length) {
+          y += 22;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(xL, y, tableW, notesH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(xL, y, tableW, notesH);
+
+          ctx.fillStyle = '#0f4c5c';
+          ctx.font = `bold 18px ${font}`;
+          ctx.textAlign = 'right';
+          ctx.fillText('ملاحظات الشهر:', xR - 16, y + 24);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = `bold 17px ${font}`;
+          noteLines.forEach((line, i) => {
+            ctx.fillText(line, xR - 16, y + 56 + i * 30, tableW - 32);
+          });
+        }
+
+        // Footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = `bold 16px ${font}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(`تاريخ الإصدار: ${fmtDateSlash(getTodayISO())}`, xR, H - 26);
+        ctx.textAlign = 'left';
+        ctx.fillText(APP_TITLE, xL, H - 26);
+
+        await shareOrDownloadCanvas(canvas, `تقرير-المصروفات-${state.targetYear}-${state.targetMonth}.png`);
+      } catch (err) {
+        showToast('تعذر حفظ صورة المصروفات', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    }
+
+    async function shareOrDownloadCanvas(canvas, fileName) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Blob error');
+
+      let shared = false;
+      try {
+        if (navigator.share && navigator.canShare) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: fileName });
+            shared = true;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') shared = true;
+      }
+
+      if (!shared) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم حفظ الصورة بنجاح! يمكنك إرسالها على واتساب', 'success');
+      }
+    }
+
+    function shareResidentsReportWhatsApp() {
+      const sum = getMonthSummary();
+      const { rows, total } = getResidentsReportRows();
+      const includeSummary = document.getElementById('rpt-include-summary').checked;
+
+      const lines = [
+        `🏢 *تقرير دفعات صندوق العمارة*`,
+        `📅 *شهر ${state.targetMonth} / ${state.targetYear} (${ARABIC_MONTHS[state.targetMonth - 1]})*`,
+        `━━━━━━━━━━━━━━━━━━`
+      ];
+
+      rows.forEach((r) => {
+        lines.push(`${r.num}. *${r.name}*`);
+        lines.push(`   واصل: ${r.paidUntil} | ملاحظات: *${r.noteText}*`);
+      });
+
+      lines.push(`━━━━━━━━━━━━━━━━━━`);
+      lines.push(reportMode === 'paid'
+        ? `💰 *إجمالي المدفوع هذا الشهر:* ${fmtMoney(total)} د.أ`
+        : `📌 *إجمالي المطلوب:* ${fmtMoney(total)} د.أ`
+      );
+
+      if (includeSummary) {
+        lines.push(`🏦 *الرصيد الحالي:* ${fmtMoney(sum.cashBalance, true)} د.أ`);
+        lines.push(`📥 *تحصيل الشهر:* ${fmtMoney(sum.collectedAll)} د.أ`);
+        lines.push(`📤 *مصروفات الشهر:* ${fmtMoney(sum.expensesTotal)} د.أ`);
+      }
+
+      const txt = lines.join('\n');
+      copyText(txt, 'تم نسخ التقرير وفتح واتساب');
+      openWhatsApp('', txt);
+    }
+
+    function shareExpensesReportWhatsApp() {
+      const sum = getMonthSummary();
+      const noteVal = ((state.expenseNotes && state.expenseNotes[getMonthKey()]) || '').trim();
+
+      const lines = [
+        `🧾 *تقرير مصروفات العمارة*`,
+        `📅 *شهر ${state.targetMonth} / ${state.targetYear} (${ARABIC_MONTHS[state.targetMonth - 1]})*`,
+        `━━━━━━━━━━━━━━━━━━`
+      ];
+
+      if (!sum.monthExpenses.length) {
+        lines.push(`لا توجد مصروفات مسجلة لهذا الشهر.`);
+      } else {
+        sum.monthExpenses.forEach((e, i) => {
+          lines.push(`${i + 1}. *${e.category}* (${e.description}): *${fmtMoney(e.amount)} د.أ*`);
+        });
+      }
+
+      lines.push(`━━━━━━━━━━━━━━━━━━`);
+      lines.push(`📤 *إجمالي مصروفات الشهر:* ${fmtMoney(sum.expensesTotal)} د.أ`);
+      if (noteVal) {
+        lines.push(`📝 *ملاحظات الشهر:*\n${noteVal}`);
+      }
+
+      const txt = lines.join('\n');
+      copyText(txt, 'تم نسخ تقرير المصروفات وفتح واتساب');
+      openWhatsApp('', txt);
+    }
+
+    function printSection(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const root = document.getElementById('print-only-root');
+      root.innerHTML = el.outerHTML;
+      window.print();
+    }
+
+    // =========================================================================
+    // 12. TAB 4: BACKUP, RESTORE, EXCEL & ADVANCED SETTINGS
+    // =========================================================================
+    function renderBackupTab() {
+      document.getElementById('last-backup-lbl').textContent = state.lastBackupDate || 'لم يتم حفظ نسخة بعد';
+      const cashEl = document.getElementById('adv-cash');
+      if (cashEl !== document.activeElement) cashEl.value = fmtMoney(state.cashBalance, true);
+      document.getElementById('adv-r2025').value = fmtMoney(state.rate2025);
+      document.getElementById('adv-r2026').value = fmtMoney(state.rate2026);
+      document.getElementById('adv-r2027').value = fmtMoney(state.rate2027);
+    }
+
+    function downloadBackupJSON() {
+      const d = new Date();
+      state.lastBackupDate = `${fmtDateSlash(getTodayISO())} الساعة ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      saveState();
+      renderBackupTab();
+
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sandooq-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم حفظ النسخة الاحتياطية بنجاح', 'success');
+    }
+
+    function handleRestoreFile(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.residents)) throw new Error('Invalid');
+          showConfirm('استرجاع نسخة احتياطية', 'سيتم استبدال البيانات الحالية بمحتوى الملف. هل تريد المتابعة؟', () => {
+            pushUndo('استرجاع نسخة احتياطية');
+            if (!parsed.expenseNotes) parsed.expenseNotes = {};
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('تم استرجاع البيانات بنجاح', 'success');
+          });
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportExcelCSV() {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [
+        [APP_TITLE, `شهر ${state.targetMonth}/${state.targetYear}`],
+        ['الرصيد الحالي', `${fmtMoney(state.cashBalance, true)} د.أ`],
+        [],
+        ['#', 'الاسم', 'واصل إلى تاريخ', 'المطلوب (د.أ)', 'المدفوع هذا الشهر (ملاحظات)']
+      ];
+      state.residents.forEach((r, i) => {
+        const net = calculateNetOwed(r);
+        const mp = getResidentMonthPayments(r.id);
+        rows.push([i + 1, r.name, formatPaidUntil(r.paidYear, r.paidMonth), net > 0 ? fmtMoney(net) : '0', formatPaymentNoteText(mp)]);
+      });
+      const csv = '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sandooq-excel-${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم تصدير ملف Excel بنجاح', 'success');
+    }
+
+    function submitBalanceEdit(e) {
+      e.preventDefault();
+      const v = roundMoney(parseFloat(document.getElementById('bal-input').value));
+      if (isNaN(v)) return;
+      pushUndo('تعديل الرصيد');
+      state.cashBalance = v;
+      saveState();
+      closeModal('balance-modal');
+      renderAll();
+      showToast(`تم تحديث الرصيد إلى ${fmtMoney(v, true)} د.أ`, 'success');
+    }
+
+    function saveAdvancedSettings() {
+      pushUndo('حفظ الإعدادات');
+      const c = roundMoney(parseFloat(document.getElementById('adv-cash').value));
+      if (!isNaN(c)) state.cashBalance = c;
+      state.rate2025 = roundMoney(Math.max(0, parseFloat(document.getElementById('adv-r2025').value) || 5));
+      state.rate2026 = roundMoney(Math.max(0, parseFloat(document.getElementById('adv-r2026').value) || 4));
+      state.rate2027 = roundMoney(Math.max(0, parseFloat(document.getElementById('adv-r2027').value) || 5));
+      saveState();
+      renderAll();
+      showToast('تم حفظ الإعدادات', 'success');
+    }
+
+    function submitAddResident(e) {
+      e.preventDefault();
+      const name = document.getElementById('ar-name').value.trim();
+      if (!name) return;
+      const phone = document.getElementById('ar-phone').value.trim();
+      const nextId = state.residents.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+      pushUndo(`إضافة ${name}`);
+      state.residents.push({
+        id: nextId, name, phone,
+        paidYear: state.targetYear, paidMonth: state.targetMonth,
+        carryOwed: 0, partialPaid: 0
+      });
+      saveState();
+      closeModal('add-resident-modal');
+      renderAll();
+      showToast(`تمت إضافة "${name}"`, 'success');
+    }
+
+    function promptResetDefaults() {
+      showConfirm('إعادة الضبط (1 من 2)', 'سيتم مسح الدفعات والمصروفات والعودة لبيانات 11/2026 الأصلية ورصيد 7.50 د.أ. هل تريد المتابعة؟', () => {
+        setTimeout(() => {
+          showConfirm('تأكيد نهائي (2 من 2)', 'هل أنت متأكد تماماً من إعادة الضبط؟', () => {
+            pushUndo('إعادة ضبط البيانات');
+            state = createInitialState();
+            saveState();
+            renderAll();
+            showToast('تمت إعادة الضبط بنجاح', 'info');
+          });
+        }, 180);
+      });
+    }
+
+    // =========================================================================
+    // 13. HELPERS (CONFIRM, TOAST, WHATSAPP, CLIPBOARD)
+    // =========================================================================
+    function showConfirm(title, msg, onOk) {
+      document.getElementById('cm-title').textContent = title;
+      document.getElementById('cm-msg').textContent = msg;
+      confirmAction = onOk;
+      openModal('confirm-modal');
+    }
+
+    document.getElementById('cm-ok').addEventListener('click', () => {
+      const fn = confirmAction;
+      confirmAction = null;
+      closeModal('confirm-modal');
+      if (typeof fn === 'function') fn();
+    });
+
+    // Backdrop click closes modal cleanly via closeModal()
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) closeModal(bd.id);
+      });
+    });
+
+    function openWhatsApp(phoneRaw, text) {
+      let phone = (phoneRaw || '').replace(/[^\d+]/g, '');
+      if (phone.startsWith('07') && phone.length === 10) phone = '962' + phone.slice(1);
+      else if (phone.startsWith('+')) phone = phone.slice(1);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyText(text, toastMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (toastMsg) showToast(toastMsg, 'success');
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = 'info', duration = 3000) {
+      const root = document.getElementById('toast-root');
+      const div = document.createElement('div');
+      div.className = `toast-msg toast-${type}`;
+      div.textContent = msg;
+      root.appendChild(div);
+      setTimeout(() => {
+        div.style.transition = 'opacity 0.25s ease';
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 260);
+      }, duration);
+    }
+
+    // =========================================================================
+    // 14. INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateMonthYearSelects();
+      initHistoryNavigation();
+      updateUndoButton();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
